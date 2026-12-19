@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.activity.compose)
     implementation(libs.browser)
     debugImplementation(libs.compose.ui.tooling)
 }

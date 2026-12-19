@@ -1,5 +1,6 @@
 package ha.homenative.app.ui
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,12 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ha.homenative.core.designsystem.HaNativeTheme
+import ha.homenative.core.domain.ConnectionSettingsRepository
 import ha.homenative.core.domain.HomeAssistantRepository
 import ha.homenative.core.domain.SessionStore
 import ha.homenative.core.domain.ThemeRepository
@@ -25,14 +28,16 @@ import ha.homenative.feature.onboarding.OnboardingScreen
 import ha.homenative.feature.onboarding.OnboardingViewModel
 import ha.homenative.feature.settings.SettingsScreen
 import ha.homenative.feature.settings.SettingsViewModel
+import kotlinx.coroutines.CancellationException
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
 @Composable
-fun HaNativeApp() {
+fun HaNativeApp(oauthCallback: Uri? = null) {
     val repository = koinInject<HomeAssistantRepository>()
     val sessionStore = koinInject<SessionStore>()
     val themeRepository = koinInject<ThemeRepository>()
+    val connectionSettingsRepository = koinInject<ConnectionSettingsRepository>()
     val onboardingViewModel = koinViewModel<OnboardingViewModel>()
     val homeViewModel = koinViewModel<HomeViewModel>()
     val settingsViewModel = koinViewModel<SettingsViewModel>()
@@ -40,19 +45,63 @@ fun HaNativeApp() {
     val savedCredentials by sessionStore.credentials.collectAsStateWithLifecycle(initialValue = null)
     val themeConfig by themeRepository.config.collectAsStateWithLifecycle()
     val themeMode by themeRepository.mode.collectAsStateWithLifecycle()
+    val connectionSettings by connectionSettingsRepository.settings.collectAsStateWithLifecycle()
+    val selectedUrl by connectionSettingsRepository.selectedUrl.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    val lastConnectedUrl = remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(savedCredentials) {
+    LaunchedEffect(savedCredentials, selectedUrl, connectionSettings) {
         val credentials = savedCredentials ?: return@LaunchedEffect
-        if (repository.state.value.connection != ConnectionState.Authenticated &&
-            repository.state.value.entities.isEmpty()
+        val hasCustomUrls =
+            !connectionSettings.localUrl.isNullOrBlank() ||
+                !connectionSettings.externalUrl.isNullOrBlank()
+        if (hasCustomUrls && selectedUrl == null) {
+            if (lastConnectedUrl.value != null) {
+                try {
+                    repository.disconnect()
+                    lastConnectedUrl.value = null
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    lastConnectedUrl.value = null
+                }
+            }
+            return@LaunchedEffect
+        }
+        val targetUrl =
+            (if (hasCustomUrls) selectedUrl else credentials.url)
+                ?: return@LaunchedEffect
+        if (lastConnectedUrl.value == targetUrl &&
+            repository.state.value.connection == ConnectionState.Authenticated
         ) {
-            runCatching { repository.connect(credentials) }
+            return@LaunchedEffect
+        }
+        try {
+            repository.connect(credentials.copy(url = targetUrl))
+            lastConnectedUrl.value = targetUrl
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            lastConnectedUrl.value = null
+        }
+    }
+    LaunchedEffect(oauthCallback) {
+        val uri = oauthCallback ?: return@LaunchedEffect
+        val code = uri.getQueryParameter("code")
+        val callbackState = uri.getQueryParameter("state")
+        if (code != null && callbackState != null) {
+            settingsViewModel.completeOAuth(code, callbackState)
         }
     }
     LaunchedEffect(state.connection) {
         if (state.connection == ConnectionState.Authenticated) {
-            runCatching { themeRepository.refresh() }
+            try {
+                themeRepository.refresh()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Unit
+            }
         }
     }
 

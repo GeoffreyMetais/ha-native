@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">HA Native</string>
+    <string name="favorite_widget_description">Home Assistant favorites</string>
 </resources>
