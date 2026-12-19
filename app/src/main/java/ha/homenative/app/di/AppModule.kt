@@ -1,0 +1,61 @@
+package ha.homenative.app.di
+
+import android.content.Context
+import ha.homenative.core.data.DataStoreFavoriteStore
+import ha.homenative.core.data.DataStoreSessionStore
+import ha.homenative.core.data.DefaultHomeAssistantRepository
+import ha.homenative.core.data.TokenCipher
+import ha.homenative.core.data.favoriteDataStore
+import ha.homenative.core.data.sessionDataStore
+import ha.homenative.core.domain.FavoriteStore
+import ha.homenative.core.domain.HaRealtimeGateway
+import ha.homenative.core.domain.HomeAssistantRepository
+import ha.homenative.core.domain.OnboardingRepository
+import ha.homenative.core.domain.SessionStore
+import ha.homenative.core.network.HaSocketFactory
+import ha.homenative.core.network.HaWebSocketClient
+import ha.homenative.core.network.KtorHaSocketFactory
+import ha.homenative.feature.onboarding.OnboardingViewModel
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.Json
+import org.koin.core.module.dsl.viewModel
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+
+val appModule =
+    module {
+        single {
+            HttpClient(OkHttp) {
+                install(WebSockets)
+                install(ContentNegotiation) {
+                    json(Json { ignoreUnknownKeys = true })
+                }
+            }
+        }
+        single { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+        single<HaSocketFactory> { KtorHaSocketFactory(get()) }
+        single<HaRealtimeGateway> { HaWebSocketClient(get(), get()) }
+        single { TokenCipher() }
+        single(named("session")) { get<Context>().sessionDataStore }
+        single(named("favorites")) { get<Context>().favoriteDataStore }
+        single<SessionStore> { DataStoreSessionStore(get(named("session")), get()) }
+        single<FavoriteStore> { DataStoreFavoriteStore(get(named("favorites"))) }
+        single {
+            DefaultHomeAssistantRepository(
+                gateway = get(),
+                sessionStore = get(),
+                favoriteStore = get(),
+                scope = get(),
+            )
+        }
+        single<HomeAssistantRepository> { get<DefaultHomeAssistantRepository>() }
+        single<OnboardingRepository> { get<DefaultHomeAssistantRepository>() }
+        viewModel { OnboardingViewModel(get()) }
+    }
