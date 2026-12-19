@@ -15,6 +15,7 @@ import ha.homenative.core.domain.SessionStore
 import ha.homenative.core.network.HaSocketFactory
 import ha.homenative.core.network.HaWebSocketClient
 import ha.homenative.core.network.KtorHaSocketFactory
+import ha.homenative.feature.home.HomeViewModel
 import ha.homenative.feature.onboarding.OnboardingViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -58,4 +59,5 @@ val appModule =
         single<HomeAssistantRepository> { get<DefaultHomeAssistantRepository>() }
         single<OnboardingRepository> { get<DefaultHomeAssistantRepository>() }
         viewModel { OnboardingViewModel(get()) }
+        viewModel { HomeViewModel(get()) }
     }

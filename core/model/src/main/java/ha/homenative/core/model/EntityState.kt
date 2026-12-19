@@ -22,4 +22,6 @@ data class EntityState(
     fun booleanAttribute(name: String): Boolean? = attributes[name] as? Boolean
 
     fun stringListAttribute(name: String): List<String>? = (attributes[name] as? List<*>)?.filterIsInstance<String>()
+
+    fun numberListAttribute(name: String): List<Double>? = (attributes[name] as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() }
 }
