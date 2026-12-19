@@ -1,0 +1,37 @@
+{
+  "id": 6,
+  "type": "result",
+  "success": true,
+  "result": {
+    "default_theme": "nord_custom",
+    "default_dark_theme": "nord_custom",
+    "theme": "nord_custom",
+    "darkMode": true,
+    "themes": {
+      "nord_custom": {
+        "base-accent": "#88c0d0",
+        "primary-color": "var(--base-accent)",
+        "accent-color": "rgb(129, 161, 193)",
+        "ha-card-border-radius": "16px",
+        "cyclic-a": "var(--cyclic-b)",
+        "cyclic-b": "var(--cyclic-a)",
+        "unsupported-color": "color-mix(in srgb, #88c0d0 50%, white)",
+        "modes": {
+          "light": {
+            "primary-background-color": "#eceff4",
+            "card-background-color": "#fff",
+            "primary-text-color": "hsl(220, 16%, 22%)",
+            "secondary-text-color": "rgba(46, 52, 64, 0.7)"
+          },
+          "dark": {
+            "primary-background-color": "#2e3440",
+            "card-background-color": "var(--surface-elevated)",
+            "surface-elevated": "#3b4252",
+            "primary-text-color": "#eceff4",
+            "secondary-text-color": "rgba(236, 239, 244, 0.65)"
+          }
+        }
+      }
+    }
+  }
+}
