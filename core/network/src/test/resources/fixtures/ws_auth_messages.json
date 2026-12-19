@@ -1,0 +1,14 @@
+{
+  "auth_required": {
+    "type": "auth_required",
+    "ha_version": "2026.12.0"
+  },
+  "auth_ok": {
+    "type": "auth_ok",
+    "ha_version": "2026.12.0"
+  },
+  "auth_invalid": {
+    "type": "auth_invalid",
+    "message": "Invalid access token or password"
+  }
+}

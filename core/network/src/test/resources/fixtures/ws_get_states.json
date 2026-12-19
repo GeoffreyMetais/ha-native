@@ -1,0 +1,74 @@
+{
+  "id": 1,
+  "type": "result",
+  "success": true,
+  "result": [
+    {
+      "entity_id": "light.salon_plafonnier",
+      "state": "on",
+      "attributes": {
+        "supported_color_modes": ["color_temp", "xy"],
+        "color_mode": "color_temp",
+        "brightness": 180,
+        "color_temp_kelvin": 3200,
+        "min_color_temp_kelvin": 2200,
+        "max_color_temp_kelvin": 6500,
+        "friendly_name": "Plafonnier Salon",
+        "icon": "mdi:ceiling-light",
+        "supported_features": 40
+      },
+      "last_changed": "2026-12-19T12:15:00.123456+00:00",
+      "last_updated": "2026-12-19T12:15:00.123456+00:00"
+    },
+    {
+      "entity_id": "cover.volet_salon",
+      "state": "open",
+      "attributes": {
+        "current_position": 75,
+        "device_class": "shutter",
+        "friendly_name": "Volet Salon",
+        "supported_features": 15
+      },
+      "last_changed": "2026-12-19T08:00:00.000000+00:00",
+      "last_updated": "2026-12-19T08:00:00.000000+00:00"
+    },
+    {
+      "entity_id": "climate.thermostat_salon",
+      "state": "heat",
+      "attributes": {
+        "hvac_modes": ["off", "heat", "auto"],
+        "min_temp": 7.0,
+        "max_temp": 30.0,
+        "target_temp_step": 0.5,
+        "current_temperature": 19.5,
+        "temperature": 20.5,
+        "hvac_action": "heating",
+        "friendly_name": "Thermostat Salon"
+      },
+      "last_changed": "2026-12-19T11:30:00.000000+00:00",
+      "last_updated": "2026-12-19T12:10:00.000000+00:00"
+    },
+    {
+      "entity_id": "sensor.salon_temperature",
+      "state": "19.5",
+      "attributes": {
+        "state_class": "measurement",
+        "unit_of_measurement": "°C",
+        "device_class": "temperature",
+        "friendly_name": "Température Salon"
+      },
+      "last_changed": "2026-12-19T12:10:00.000000+00:00",
+      "last_updated": "2026-12-19T12:10:00.000000+00:00"
+    },
+    {
+      "entity_id": "switch.prise_bureau",
+      "state": "unavailable",
+      "attributes": {
+        "friendly_name": "Prise Bureau",
+        "device_class": "outlet"
+      },
+      "last_changed": "2026-12-19T09:42:00.000000+00:00",
+      "last_updated": "2026-12-19T09:42:00.000000+00:00"
+    }
+  ]
+}

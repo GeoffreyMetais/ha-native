@@ -1,0 +1,76 @@
+{
+  "areas": {
+    "id": 3,
+    "type": "result",
+    "success": true,
+    "result": [
+      {
+        "area_id": "salon",
+        "name": "Salon",
+        "icon": "mdi:sofa",
+        "floor_id": "rdc"
+      },
+      {
+        "area_id": "bureau",
+        "name": "Bureau",
+        "icon": "mdi:desk",
+        "floor_id": "etage"
+      }
+    ]
+  },
+  "devices": {
+    "id": 4,
+    "type": "result",
+    "success": true,
+    "result": [
+      {
+        "id": "dev_hue_01",
+        "name": "Plafonnier Hue",
+        "area_id": "salon",
+        "manufacturer": "Signify",
+        "model": "LCT015"
+      },
+      {
+        "id": "dev_shutter_01",
+        "name": "Module Volet",
+        "area_id": "salon",
+        "manufacturer": "DiO",
+        "model": "Rev-Shutter"
+      }
+    ]
+  },
+  "entities": {
+    "id": 5,
+    "type": "result",
+    "success": true,
+    "result": [
+      {
+        "entity_id": "light.salon_plafonnier",
+        "device_id": "dev_hue_01",
+        "area_id": null,
+        "name": null,
+        "original_name": "Plafonnier Salon",
+        "disabled_by": null,
+        "hidden_by": null
+      },
+      {
+        "entity_id": "cover.volet_salon",
+        "device_id": "dev_shutter_01",
+        "area_id": "bureau",
+        "name": "Volet (Override Bureau)",
+        "original_name": "Volet Salon",
+        "disabled_by": null,
+        "hidden_by": null
+      },
+      {
+        "entity_id": "switch.prise_bureau",
+        "device_id": null,
+        "area_id": null,
+        "name": null,
+        "original_name": "Prise Bureau",
+        "disabled_by": null,
+        "hidden_by": null
+      }
+    ]
+  }
+}
