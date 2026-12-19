@@ -62,6 +62,7 @@ fun FakeHaSocket.useFixtureResponses() {
                 emit(Fixtures.result("ws_registries.json", "devices", requireNotNull(id)))
             "config/entity_registry/list" ->
                 emit(Fixtures.result("ws_registries.json", "entities", requireNotNull(id)))
+            "frontend/get_themes" -> emit(Fixtures.result("ws_get_themes.json", id = requireNotNull(id)))
             "subscribe_events", "call_service" -> emit(Fixtures.success(requireNotNull(id)))
         }
     }

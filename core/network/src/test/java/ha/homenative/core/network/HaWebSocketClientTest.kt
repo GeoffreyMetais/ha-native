@@ -170,6 +170,28 @@ class HaWebSocketClientTest {
             client.disconnect()
         }
 
+    @Test
+    fun `loads themes and routes theme update events`() =
+        runTest {
+            val socket = FakeHaSocket().apply { useFixtureResponses() }
+            val client = HaWebSocketClient(FakeHaSocketFactory { socket }, backgroundScope)
+            client.connect(credentials)
+
+            val config = client.getThemes()
+            assertEquals("nord_custom", config.defaultTheme)
+            assertEquals("var(--base-accent)", config.themes.getValue("nord_custom").variables["primary-color"])
+
+            client.events.test {
+                client.subscribeEvents("themes_updated")
+                socket.emit(
+                    """{"id":2,"type":"event","event":{"event_type":"themes_updated"}}""",
+                )
+                assertEquals(HaEvent.ThemesChanged, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+            client.disconnect()
+        }
+
     private suspend fun expectFailure(block: suspend () -> Unit): HomeAssistantException {
         try {
             block()

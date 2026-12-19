@@ -9,6 +9,7 @@ import ha.homenative.core.model.ConnectionState
 import ha.homenative.core.model.Device
 import ha.homenative.core.model.EntityRegistryEntry
 import ha.homenative.core.model.EntityState
+import ha.homenative.core.model.HaThemeConfig
 import ha.homenative.core.model.ServiceCall
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,8 @@ class FakeGateway : HaRealtimeGateway {
     val subscriptions = mutableSetOf<String>()
     val serviceCalls = mutableListOf<ServiceCall>()
     var stateRequests = 0
+    var themeRequests = 0
+    var themeConfig = HaThemeConfig("nord_custom", "nord_custom", emptyMap())
     var connectError: HomeAssistantException? = null
 
     override suspend fun connect(credentials: ConnectionCredentials) {
@@ -55,5 +58,10 @@ class FakeGateway : HaRealtimeGateway {
 
     override suspend fun callService(call: ServiceCall) {
         serviceCalls += call
+    }
+
+    override suspend fun getThemes(): HaThemeConfig {
+        themeRequests += 1
+        return themeConfig
     }
 }

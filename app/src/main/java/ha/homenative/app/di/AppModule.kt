@@ -3,20 +3,26 @@ package ha.homenative.app.di
 import android.content.Context
 import ha.homenative.core.data.DataStoreFavoriteStore
 import ha.homenative.core.data.DataStoreSessionStore
+import ha.homenative.core.data.DataStoreThemeModeStore
 import ha.homenative.core.data.DefaultHomeAssistantRepository
+import ha.homenative.core.data.DefaultThemeRepository
 import ha.homenative.core.data.TokenCipher
 import ha.homenative.core.data.favoriteDataStore
 import ha.homenative.core.data.sessionDataStore
+import ha.homenative.core.data.settingsDataStore
 import ha.homenative.core.domain.FavoriteStore
 import ha.homenative.core.domain.HaRealtimeGateway
 import ha.homenative.core.domain.HomeAssistantRepository
 import ha.homenative.core.domain.OnboardingRepository
 import ha.homenative.core.domain.SessionStore
+import ha.homenative.core.domain.ThemeModeStore
+import ha.homenative.core.domain.ThemeRepository
 import ha.homenative.core.network.HaSocketFactory
 import ha.homenative.core.network.HaWebSocketClient
 import ha.homenative.core.network.KtorHaSocketFactory
 import ha.homenative.feature.home.HomeViewModel
 import ha.homenative.feature.onboarding.OnboardingViewModel
+import ha.homenative.feature.settings.SettingsViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -46,8 +52,11 @@ val appModule =
         single { TokenCipher() }
         single(named("session")) { get<Context>().sessionDataStore }
         single(named("favorites")) { get<Context>().favoriteDataStore }
+        single(named("settings")) { get<Context>().settingsDataStore }
         single<SessionStore> { DataStoreSessionStore(get(named("session")), get()) }
         single<FavoriteStore> { DataStoreFavoriteStore(get(named("favorites"))) }
+        single<ThemeModeStore> { DataStoreThemeModeStore(get(named("settings"))) }
+        single<ThemeRepository> { DefaultThemeRepository(get(), get(), get()) }
         single {
             DefaultHomeAssistantRepository(
                 gateway = get(),
@@ -60,4 +69,5 @@ val appModule =
         single<OnboardingRepository> { get<DefaultHomeAssistantRepository>() }
         viewModel { OnboardingViewModel(get()) }
         viewModel { HomeViewModel(get()) }
+        viewModel { SettingsViewModel(get()) }
     }

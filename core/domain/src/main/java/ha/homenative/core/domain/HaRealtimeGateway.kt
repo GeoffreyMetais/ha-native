@@ -6,6 +6,7 @@ import ha.homenative.core.model.ConnectionState
 import ha.homenative.core.model.Device
 import ha.homenative.core.model.EntityRegistryEntry
 import ha.homenative.core.model.EntityState
+import ha.homenative.core.model.HaThemeConfig
 import ha.homenative.core.model.ServiceCall
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,4 +32,6 @@ interface HaRealtimeGateway {
     suspend fun subscribeEvents(eventType: String)
 
     suspend fun callService(call: ServiceCall)
+
+    suspend fun getThemes(): HaThemeConfig
 }

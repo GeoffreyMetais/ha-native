@@ -10,6 +10,7 @@ import ha.homenative.core.model.ConnectionState
 import ha.homenative.core.model.Device
 import ha.homenative.core.model.EntityRegistryEntry
 import ha.homenative.core.model.EntityState
+import ha.homenative.core.model.HaThemeConfig
 import ha.homenative.core.model.ServiceCall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -158,6 +159,8 @@ class HaWebSocketClient(
             ),
         )
     }
+
+    override suspend fun getThemes(): HaThemeConfig = sendCommand("frontend/get_themes").jsonObject.toHaThemeConfig()
 
     fun socketUrl(credentials: ConnectionCredentials): String = HaEndpoint.webSocketUrl(credentials.url)
 

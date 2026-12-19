@@ -6,6 +6,8 @@ import ha.homenative.core.model.Area
 import ha.homenative.core.model.Device
 import ha.homenative.core.model.EntityRegistryEntry
 import ha.homenative.core.model.EntityState
+import ha.homenative.core.model.HaTheme
+import ha.homenative.core.model.HaThemeConfig
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -13,6 +15,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
 internal fun JsonElement.toDomainValue(): Any? =
@@ -78,6 +82,28 @@ internal fun JsonObject.toEntityRegistryEntry(): EntityRegistryEntry =
         disabledBy = this["disabled_by"]?.toDomainValue() as? String,
         hiddenBy = this["hidden_by"]?.toDomainValue() as? String,
     )
+
+internal fun JsonObject.toHaThemeConfig(): HaThemeConfig {
+    val defaultTheme = requiredString("default_theme")
+    val themes =
+        this["themes"]?.jsonObject.orEmpty().mapValues { (_, value) ->
+            val theme = value.jsonObject
+            val variables =
+                theme
+                    .filterKeys { it != "modes" }
+                    .mapValues { it.value.jsonPrimitive.content }
+            val modes =
+                theme["modes"]?.jsonObject.orEmpty().mapValues { (_, mode) ->
+                    mode.jsonObject.mapValues { it.value.jsonPrimitive.content }
+                }
+            HaTheme(variables = variables, modes = modes)
+        }
+    return HaThemeConfig(
+        defaultTheme = defaultTheme,
+        defaultDarkTheme = this["default_dark_theme"]?.jsonPrimitive?.content ?: defaultTheme,
+        themes = themes,
+    )
+}
 
 private fun JsonObject.requiredString(key: String): String =
     this[key]?.toDomainValue() as? String
